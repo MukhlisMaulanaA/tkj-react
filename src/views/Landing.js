@@ -13,7 +13,7 @@ import Customer from "components/Customers/Customer.js";
 import ContactForm from "components/ContactForm/ContactForm.js";
 import Video from "components/Video/Video.js";
 
-import profilePDF from "assets/pdf/company-profile-tanjung-karya-jaya.pdf";
+import profilePDF from "../assets/pdf/company-profile-tanjung-karya-jaya.pdf";
 
 export default function Landing() {
 	return (
@@ -147,10 +147,10 @@ export default function Landing() {
 									Read More..
 								</Link>
 								<a
-									href={profilePDF}
+									href={profilePDF  }
 									className="bg-blueGray-800 text-white active:bg-blueGray-600 font-bold uppercase text-sm px-6 py-3 rounded shadow hover:shadow-lg outline-none focus:outline-none mr-1 my-4 ease-linear transition-all duration-200"
 									type="button"
-									download={profilePDF}
+									download
 								>
 									Download PDF Profile
 								</a>
@@ -472,16 +472,6 @@ export default function Landing() {
 														>
 															{" "}
 															+62 821-2598-2221
-														</a>
-													</p>
-													<p class="text-white">
-														Mobile:{" "}
-														<a
-															href="https://wa.me/6282146279008"
-															rel="noopener"
-														>
-															{" "}
-															+62 821-4627-9008
 														</a>
 													</p>
 													<p class="text-white">

@@ -5,7 +5,7 @@ import background from "assets/img/carousel2.jpg";
 import Navbar from "components/Navbars/CustomNavbar.js";
 import Footer from "components/Footers/Footer.js";
 
-import profilePDF from "assets/pdf/company-profile-tanjung-karya-jaya.pdf";
+import profilePDF from "../assets/pdf/company-profile-tanjung-karya-jaya.pdf";
 
 export default function Profile() {
 	return (
@@ -122,12 +122,6 @@ export default function Profile() {
 												</a>
 											</div>
                       
-											<div className="mb-2 text-blueGray-700 hover:text-blueGray-900 transition-colors">
-												<i className="fas fa-phone mr-2 text-blueGray-400"></i>
-												<a href="https://wa.me/6282146279008" rel="noopener">
-													+62 821-4627-9008
-												</a>
-											</div>
 										</div>
 									</div>
 									<a

@@ -25,9 +25,9 @@
     "tailwindcss": "2.0.4"
   },
   "scripts": {
-    "dev" : "react-scripts start",
-    "start": "DISABLE_ESLINT_PLUGIN=true react-scripts start",
-    "build": "CI=false && DISABLE_ESLINT_PLUGIN=true react-scripts build",
+    "dev": "react-scripts start",
+    "start": "DISABLE_ESLINT_PLUGIN=true re act-scripts start",
+    "build": "cross-env CI=false DISABLE_ESLINT_PLUGIN=true react-scripts build",
     "serve": "npm run build && node server.js",
     "test": "DISABLE_ESLINT_PLUGIN=true react-scripts test",
     "eject": "react-scripts eject",
@@ -51,5 +51,8 @@
   },
   "optionalDependencies": {
     "typescript": "4.2.3"
+  },
+  "devDependencies": {
+    "cross-env": "^10.1.0"
   }
 }
