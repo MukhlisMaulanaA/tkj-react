@@ -1,52 +1,62 @@
 import React from "react";
-// components
-
-import Navbar from "components/Navbars/CustomNavbar.js";
-import Footer from "components/Footers/Footer.js";
+import { Link } from "react-router-dom";
+import { ChevronRight, Download } from "lucide-react";
+import Header from "components/Navbars/CustomNavbar";
+import Footer from "components/Footers/Footer";
 import ProductPage from "components/Products/ProductPage";
-
+import { Container, Button } from "components/UI";
+import { company } from "data/company";
+import "assets/styles/pages.css";
 export default function Product() {
-	return (
-		<>
-			<Navbar />
-			<main>
-				<section className="lg:pt-20 md:pt-32 pb-20 relative content-center items-center justify-center bg-blueGray-800">
-					<div
-						className="bottom-auto top-0 left-0 right-0 w-full absolute pointer-events-none overflow-hidden -mt-20 h-20"
-						style={{ transform: "translateZ(0)" }}
-					>
-						<svg
-							className="absolute bottom-0 overflow-hidden"
-							xmlns="http://www.w3.org/2000/svg"
-							preserveAspectRatio="none"
-							version="1.1"
-							viewBox="0 0 2560 100"
-							x="0"
-							y="0"
-						>
-							<polygon
-								className="text-blueGray-800 fill-current"
-								points="2560 0 2560 100 0 100"
-							></polygon>
-						</svg>
-					</div>
-
-					<div className="container mx-auto px-4 lg:pt-24 pt-32">
-						<div className="flex flex-wrap text-center justify-center">
-							<div className="w-full lg:w-6/12 px-4">
-								<h2 className="text-4xl font-semibold text-white">
-									Our Products
-								</h2>
-								<p className="text-lg leading-relaxed mt-4 mb-4 text-blueGray-400">
-									Build with better quality.
-								</p>
-							</div>
-						</div>
-					</div>
-				</section>
+  return (
+    <>
+      <Header />
+      <main id="main-content">
+        <section className="page-intro surface-dark">
+          <Container>
+            <nav className="breadcrumb" aria-label="Breadcrumb">
+              <Link to="/">Beranda</Link>
+              <ChevronRight size={14} aria-hidden="true" />
+              <span aria-current="page">Katalog Produk</span>
+            </nav>
+            <span className="eyebrow">Manufaktur & Komponen HVAC</span>
+            <h1>
+              Produk yang menunjang
+              <br />
+              performa sistem Anda.
+            </h1>
+            <p>
+              Kenali ducting dan komponen HVAC kami. Telusuri material, fungsi,
+              dan dokumentasi produk untuk menentukan kebutuhan proyek Anda.
+            </p>
+            <div className="page-intro-actions">
+              <Button href={company.profilePDF} download variant="ghost">
+                <Download aria-hidden="true" />
+                Unduh Profil Perusahaan
+              </Button>
+              <span>PDF · 39,4 MiB</span>
+            </div>
+          </Container>
+        </section>
         <ProductPage />
-			</main>
-			<Footer />
-		</>
-	);
+        <section className="catalog-help surface-muted">
+          <Container>
+            <div>
+              <span className="eyebrow">Kebutuhan Spesifik</span>
+              <h2>
+                Temukan produk yang tepat
+                <br />
+                untuk proyek Anda.
+              </h2>
+              <p>
+                Diskusikan kebutuhan ducting dan komponen HVAC bersama tim kami.
+              </p>
+            </div>
+            <Button to="/#contact">Konsultasikan Kebutuhan Anda</Button>
+          </Container>
+        </section>
+      </main>
+      <Footer />
+    </>
+  );
 }

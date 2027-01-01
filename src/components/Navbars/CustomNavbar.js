@@ -1,311 +1,153 @@
-import React, { useState, useEffect } from "react";
-import { Link, withRouter } from 'react-router-dom';
+import React, { useEffect, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
+import { Menu, X, Phone } from "lucide-react";
+import { Container, Button } from "components/UI";
+import Modal from "components/UI/Modal";
+import logo from "assets/img/logo-tkj.png";
+import "assets/styles/shell.css";
 
-const NavLink = withRouter(({ history, location, to, children, className }) => {
-  const handleClick = (event) => {
-    event.preventDefault();
-    
-    if (location.pathname !== '/') {
-      // Jika tidak di halaman utama, navigasi ke halaman utama
-      history.push('/');
-      // Setelah navigasi, scroll ke elemen dengan id 'home'
-      setTimeout(() => {
-        const element = document.getElementById('home');
-        if (element) {
-          element.scrollIntoView({ behavior: 'smooth' });
+const links = [
+  { to: "/", label: "Beranda", section: "home" },
+  { to: "/profile", label: "Tentang Kami", section: "about" },
+  { to: "/#services", label: "Layanan", section: "services" },
+  { to: "/products", label: "Produk", section: "products" },
+  { to: "/#gallery", label: "Proyek", section: "gallery" },
+];
+export default function Header() {
+  const location = useLocation();
+  const [scrolled, setScrolled] = useState(() => window.scrollY > 32);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [section, setSection] = useState("home");
+  const solid = scrolled || location.pathname !== "/";
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 32);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    const media = window.matchMedia("(min-width: 1001px)");
+    const onResize = () => {
+      if (media.matches) setMenuOpen(false);
+    };
+    media.addEventListener("change", onResize);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      media.removeEventListener("change", onResize);
+    };
+  }, []);
+  useEffect(() => {
+    setMenuOpen(false);
+    if (location.pathname !== "/") return undefined;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) setSection(entry.target.id);
+        });
+      },
+      { rootMargin: "-20% 0px -65% 0px", threshold: 0 },
+    );
+    ["home", "about", "services", "products", "gallery", "contact"].forEach(
+      (id) => {
+        const element = document.getElementById(id);
+        if (element) observer.observe(element);
+      },
+    );
+    return () => observer.disconnect();
+  }, [location.pathname, location.key]);
+  function active(item) {
+    if (location.pathname === "/") return section === item.section;
+    return location.pathname === item.to;
+  }
+  const renderLinks = () =>
+    links.map((item) => (
+      <Link
+        key={item.label}
+        to={item.to}
+        className={active(item) ? "nav-link is-active" : "nav-link"}
+        aria-current={
+          active(item)
+            ? location.pathname === "/"
+              ? "location"
+              : "page"
+            : undefined
         }
-      }, 100);
-    } else {
-      // Jika sudah di halaman utama, langsung scroll ke elemen dengan id 'home'
-      const element = document.getElementById('home');
-      if (element) {
-        element.scrollIntoView({ behavior: 'smooth' });
-      }
-    }
-  };
+        onClick={() => setMenuOpen(false)}
+      >
+        {item.label}
+      </Link>
+    ));
 
   return (
-    <Link
-      to={to}
-      className={className}
-      onClick={handleClick}
-    >
-      {children}
-    </Link>
+    <>
+      <a className="skip-link" href="#main-content">
+        Lewati ke konten utama
+      </a>
+      <header
+        className={"site-header " + (solid ? "is-solid" : "is-transparent")}
+      >
+        <Container className="header-inner">
+          <Link
+            to="/"
+            className="brand-lockup"
+            aria-label="PT. Tanjung Karya Jaya — Beranda"
+          >
+            <span className="brand-mark">
+              <img src={logo} alt="" width="52" height="52" />
+            </span>
+            <span className="brand-name">
+              PT. Tanjung Karya Jaya<span>ENGINEERING & MANUFACTURING</span>
+            </span>
+          </Link>
+          <nav className="desktop-nav" aria-label="Navigasi utama">
+            {renderLinks()}
+          </nav>
+          <Button to="/#contact" className="header-cta">
+            <Phone size={16} aria-hidden="true" />
+            Hubungi Kami
+          </Button>
+          <button
+            className="menu-toggle"
+            onClick={() => setMenuOpen(true)}
+            aria-label="Buka menu navigasi"
+            aria-expanded={menuOpen}
+            aria-controls={menuOpen ? "mobile-navigation" : undefined}
+          >
+            <Menu size={24} />
+          </button>
+        </Container>
+      </header>
+      {menuOpen && (
+        <Modal
+          labelledBy="mobile-menu-title"
+          onClose={() => setMenuOpen(false)}
+          className="mobile-drawer"
+        >
+          <div className="modal-top">
+            <h2 id="mobile-menu-title">Navigasi</h2>
+            <button
+              className="icon-button"
+              onClick={() => setMenuOpen(false)}
+              aria-label="Tutup menu navigasi"
+            >
+              <X size={22} />
+            </button>
+          </div>
+          <nav
+            id="mobile-navigation"
+            className="mobile-nav"
+            aria-label="Navigasi seluler"
+          >
+            {renderLinks()}
+            <Button to="/#contact" onClick={() => setMenuOpen(false)}>
+              Hubungi Kami
+            </Button>
+          </nav>
+          <div className="drawer-note">
+            <span className="eyebrow">Sejak 2019</span>
+            <p>Inovasi untuk Lingkungan Optimal.</p>
+            <span>Bekasi, Jawa Barat</span>
+          </div>
+        </Modal>
+      )}
+    </>
   );
-});
-
-const NavLinkAbout = withRouter(({ history, location, to, children, className }) => {
-  const handleClick = (event) => {
-    event.preventDefault();
-    
-    if (location.pathname !== '/') {
-      // Jika tidak di halaman utama, navigasi ke halaman utama
-      history.push('/');
-      // Setelah navigasi, scroll ke elemen dengan id 'about'
-      setTimeout(() => {
-        const element = document.getElementById('about');
-        if (element) {
-          element.scrollIntoView({ behavior: 'smooth' });
-        }
-      }, 100);
-    } else {
-      // Jika sudah di halaman utama, langsung scroll ke elemen dengan id 'about'
-      const element = document.getElementById('about');
-      if (element) {
-        element.scrollIntoView({ behavior: 'smooth' });
-      }
-    }
-  };
-
-  return (
-    <Link
-      to={to}
-      className={className}
-      onClick={handleClick}
-    >
-      {children}
-    </Link>
-  );
-});
-
-const NavLinkProduct = withRouter(({ history, location, to, children, className }) => {
-  const handleClick = (event) => {
-    event.preventDefault();
-    
-    if (location.pathname !== '/') {
-      // Jika tidak di halaman utama, navigasi ke halaman utama
-      history.push('/');
-      // Setelah navigasi, scroll ke elemen dengan id 'products'
-      setTimeout(() => {
-        const element = document.getElementById('products');
-        if (element) {
-          element.scrollIntoView({ behavior: 'smooth' });
-        }
-      }, 100);
-    } else {
-      // Jika sudah di halaman utama, langsung scroll ke elemen dengan id 'products'
-      const element = document.getElementById('products');
-      if (element) {
-        element.scrollIntoView({ behavior: 'smooth' });
-      }
-    }
-  };
-
-  return (
-    <Link
-      to={to}
-      className={className}
-      onClick={handleClick}
-    >
-      {children}
-    </Link>
-  );
-});
-
-const NavLinkService = withRouter(({ history, location, to, children, className }) => {
-  const handleClick = (event) => {
-    event.preventDefault();
-    
-    if (location.pathname !== '/') {
-      // Jika tidak di halaman utama, navigasi ke halaman utama
-      history.push('/');
-      // Setelah navigasi, scroll ke elemen dengan id 'products'
-      setTimeout(() => {
-        const element = document.getElementById('services');
-        if (element) {
-          element.scrollIntoView({ behavior: 'smooth' });
-        }
-      }, 100);
-    } else {
-      // Jika sudah di halaman utama, langsung scroll ke elemen dengan id 'products'
-      const element = document.getElementById('services');
-      if (element) {
-        element.scrollIntoView({ behavior: 'smooth' });
-      }
-    }
-  };
-
-  return (
-    <Link
-      to={to}
-      className={className}
-      onClick={handleClick}
-    >
-      {children}
-    </Link>
-  );
-});
-
-const NavLinkContact = withRouter(({ history, location, to, children, className }) => {
-  const handleClick = (event) => {
-    event.preventDefault();
-    
-    if (location.pathname !== '/') {
-      // Jika tidak di halaman utama, navigasi ke halaman utama
-      history.push('/');
-      // Setelah navigasi, scroll ke elemen dengan id 'products'
-      setTimeout(() => {
-        const element = document.getElementById('contact');
-        if (element) {
-          element.scrollIntoView({ behavior: 'smooth' });
-        }
-      }, 100);
-    } else {
-      // Jika sudah di halaman utama, langsung scroll ke elemen dengan id 'products'
-      const element = document.getElementById('contact');
-      if (element) {
-        element.scrollIntoView({ behavior: 'smooth' });
-      }
-    }
-  };
-
-  return (
-    <Link
-      to={to}
-      className={className}
-      onClick={handleClick}
-    >
-      {children}
-    </Link>
-  );
-});
-
-const Navbar = () => {
-	const [navbarSolid, setNavbarSolid] = useState(false);
-	const [colorTxt, setColorTxt] = useState(false);
-	const [menuOpen, setMenuOpen] = useState(false); // State untuk burger menu
-
-	useEffect(() => {
-		const handleScroll = () => {
-			if (window.scrollY > 50) {
-				setNavbarSolid(true); // Jika scroll lebih dari 50px, ubah navbar jadi solid
-				setColorTxt(true);
-			} else {
-				setNavbarSolid(false); // Jika di atas 50px, tetap transparan
-				setColorTxt(false);
-			}
-		};
-
-		window.addEventListener("scroll", handleScroll);
-
-		// Cleanup listener on unmount
-		return () => {
-      window.scrollTo(0, 0);
-			window.removeEventListener("scroll", handleScroll);
-		};
-	}, []);
-
-	return (
-		<nav
-			className={`fixed top-0 left-0 w-full z-10 transition-all duration-300 ${
-				navbarSolid ? "bg-white shadow-lg" : "bg-transparent"
-			}`}
-		>
-			<div
-				className={`container mx-auto flex justify-between items-center py-4 px-6 ${
-					colorTxt ? "text-blueGray-800" : "text-white"
-				}`}
-			>
-				{/* Logo */}
-				<div className="text-2xl font-bold">
-					<a href="/" className="flex items-center">
-						<img
-							src={require("assets/img/logo-tkj.png")}
-							height={55}
-							width={55}
-							alt="logo-tkj"
-						/>
-						{/* Teks hanya muncul di layar besar */}
-						<span className="hidden md:block ml-2">PT. Tanjung Karya Jaya</span>
-					</a>
-				</div>
-
-				{/* Menu Items for desktop */}
-				<div
-					className={`hidden md:flex justify-between text-lg ${
-						colorTxt ? "text-blueGray-800" : "text-white"
-					}`}
-
-				>
-					<NavLink
-						to="/"
-						className="m-2 font-semibold hover:text-lightBlue-500 transition-colors duration-200">
-						Home
-					</NavLink>
-					<NavLinkAbout
-						to="/profile"
-						className="m-2 font-semibold hover:text-lightBlue-500 transition-colors duration-200"
-					>
-						About
-					</NavLinkAbout>
-					<NavLinkService
-						href="#services"
-						className="m-2 font-semibold hover:text-lightBlue-500 transition-colors duration-200"
-					>
-						Services
-					</NavLinkService>
-					<NavLinkProduct
-						to="/products"
-						className="m-2 font-semibold hover:text-lightBlue-500 transition-colors duration-200">
-						Products
-					</NavLinkProduct>
-					<NavLinkContact
-						href="#contact"
-						className="m-2 font-semibold hover:text-lightBlue-500 transition-colors duration-200"
-					>
-						Contact
-					</NavLinkContact>
-				</div>
-
-				{/* Burger Menu Button */}
-				<button
-					className={`md:hidden flex items-center p-2 focus:outline-none ${
-						colorTxt ? "text-blueGray-800" : "text-white"
-					}`}
-					onClick={() => setMenuOpen(!menuOpen)}
-				>
-					<i class="fas fa-bars"></i>
-				</button>
-			</div>
-
-			{/* Dropdown menu for mobile */}
-			{menuOpen && (
-				<div className="md:hidden flex flex-col items-center bg-white text-blueGray-800 shadow-lg">
-					<NavLink
-						to="/"
-						className="m-2 font-semibold hover:text-lightBlue-500 transition-colors duration-200"
-					>
-						Home
-					</NavLink>
-					<NavLinkAbout
-						to="/profile"
-						className="m-2 font-semibold hover:text-lightBlue-500 transition-colors duration-200"
-					>
-						About
-					</NavLinkAbout>
-					<NavLinkService
-						to="#services"
-						className="m-2 font-semibold hover:text-lightBlue-500 transition-colors duration-200"
-					>
-						Services
-					</NavLinkService>
-					<NavLinkProduct
-						to="/products"
-						className="m-2 font-semibold hover:text-lightBlue-500 transition-colors duration-200"
-					>
-						Products
-					</NavLinkProduct>
-					<NavLinkContact
-						to="#contact"
-						className="m-2 font-semibold hover:text-lightBlue-500 transition-colors duration-200"
-					>
-						Contact
-					</NavLinkContact>
-				</div>
-			)}
-		</nav>
-	);
-};
-
-export default Navbar;
+}

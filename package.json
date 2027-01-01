@@ -26,13 +26,14 @@
   },
   "scripts": {
     "dev": "react-scripts start",
-    "start": "DISABLE_ESLINT_PLUGIN=true re act-scripts start",
-    "build": "cross-env CI=false DISABLE_ESLINT_PLUGIN=true react-scripts build",
-    "serve": "npm run build && node server.js",
-    "test": "DISABLE_ESLINT_PLUGIN=true react-scripts test",
-    "eject": "react-scripts eject",
-    "install:clean": "rm -rf node_modules/ && rm -rf package-lock.json && npm install && npm run build:tailwind && npm start",
-    "build:tailwind": "tailwind build src/assets/styles/index.css -o src/assets/styles/tailwind.css"
+    "start": "react-scripts start",
+    "build": "react-scripts build",
+    "serve": "npm run build && node scripts/serve.cjs",
+    "preview": "node scripts/serve.cjs",
+    "lint": "eslint src --ext .js --max-warnings 0",
+    "test": "react-scripts test",
+    "test:ui": "node scripts/verify-site.cjs",
+    "eject": "react-scripts eject"
   },
   "eslintConfig": {
     "extends": "react-app"
@@ -53,6 +54,9 @@
     "typescript": "4.2.3"
   },
   "devDependencies": {
-    "cross-env": "^10.1.0"
+    "@babel/plugin-proposal-private-property-in-object": "^7.21.11",
+    "axe-core": "^4.10.0",
+    "cross-env": "^10.1.0",
+    "playwright-core": "^1.66.1"
   }
 }

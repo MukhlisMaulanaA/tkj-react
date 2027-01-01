@@ -1,78 +1,63 @@
-import React, { useRef, useEffect, useState } from "react";
-
-import urlVideo from "assets/video/company-profile-tkj-compressed.mp4";
-import thumbnail from "assets/img/thumbnail-video.png";
-
-const Video = () => {
-	const videoRef = useRef(null);
-	const [isInView, setIsInView] = useState(false);
-	const [isLoading, setIsLoading] = useState(true);
-
-	useEffect(() => {
-		const options = {
-			root: null,
-			rootMargin: "50px",
-			threshold: 0.1,
-		};
-
-		const observer = new IntersectionObserver((entries) => {
-			entries.forEach((entry) => {
-				if (entry.isIntersecting) {
-					setIsInView(true);
-					observer.unobserve(entry.target);
-				}
-			});
-		}, options);
-
-		if (videoRef.current) {
-			observer.observe(videoRef.current);
-		}
-
-		return () => {
-			if (videoRef.current) {
-				observer.unobserve(videoRef.current);
-			}
-		};
-	}, []);
-
-	const handleVideoLoad = () => {
-		setIsLoading(false);
-	};
-
-	return (
-		<div className="max-w-4xl mx-auto pt-2">
-			<div className="mt-4 text-center my-6">
-				<h3 className="text-2xl font-semibold italic">"Real Impact for Every Client"</h3>
-			</div>
-			<div
-				ref={videoRef}
-				className="flex relative aspect-w-16 aspect-h-9rounded-lg items-center justify-center"
-			>
-				{isLoading && isInView && (
-					<div className="absolute inset-0 flex items-center justify-center">
-						<div className="animate-spin rounded-full h-12 w-12 border-b-2 border-gray-900"></div>
-					</div>
-				)}
-				{isInView ? (
-					<video
-						className="w-10/12 h-10/12 rounded-lg shadow-lg object-cover"
-						controls
-						poster={thumbnail}
-						preload="metadata"
-						onLoadedData={handleVideoLoad}
-					>
-						{/* <source src="URL_VIDEO_WEBM" type="video/webm" /> */}
-						<source src={urlVideo} type="video/mp4" />
-						Browser Anda tidak mendukung tag video.
-					</video>
-				) : (
-					<div className="absolute inset-0 flex items-center justify-center bg-gray-100 rounded-lg">
-						<p className="text-gray-500">Video akan dimuat saat terlihat</p>
-					</div>
-				)}
-			</div>
-		</div>
-	);
-};
-
-export default Video;
+import React, { useState } from "react";
+import { Film, RotateCcw } from "lucide-react";
+import { Button } from "components/UI";
+import video from "assets/video/company-profile-tkj-compressed.mp4";
+import poster from "assets/img/thumbnail-video.png";
+export default function Video() {
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  return (
+    <div className="company-video">
+      <div className="video-heading">
+        <Film size={22} aria-hidden="true" />
+        <div>
+          <span className="eyebrow">Di balik pekerjaan kami</span>
+          <h3>Real Impact for Every Client.</h3>
+        </div>
+      </div>
+      <div className="video-frame">
+        {failed ? (
+          <div className="video-fallback">
+            <p role="alert">
+              Video belum dapat diputar. Silakan coba kembali atau buka berkas
+              video.
+            </p>
+            <div className="button-row">
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setFailed(false);
+                  setAttempt((value) => value + 1);
+                }}
+              >
+                <RotateCcw size={16} aria-hidden="true" />
+                Coba Kembali
+              </Button>
+              <Button href={video} variant="link">
+                Buka Video
+              </Button>
+            </div>
+          </div>
+        ) : (
+          <video
+            key={attempt}
+            controls
+            playsInline
+            preload="none"
+            poster={poster}
+            onError={() => setFailed(true)}
+            aria-label="Video profil PT. Tanjung Karya Jaya"
+          >
+            <source src={video} type="video/mp4" />
+            Browser Anda tidak mendukung pemutaran video.{" "}
+            <a href={video}>Buka video profil perusahaan</a>.
+          </video>
+        )}
+      </div>
+      <p className="video-caption">
+        Profil perusahaan dan dokumentasi pekerjaan PT. Tanjung Karya Jaya.
+        Video diputar saat Anda menekan tombol putar.
+      </p>
+    </div>
+  );
+}
