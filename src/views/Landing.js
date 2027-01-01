@@ -22,7 +22,7 @@ import ServiceTabs from "components/Accordion/Accordion";
 import Gallery from "components/Gallery/Gallery";
 import Customer from "components/Customers/Customer";
 import ContactForm from "components/ContactForm/ContactForm";
-import Video from "components/Video/Video";
+import DuctingSimulator from "components/Simulator/DuctingSimulator";
 import { Container, SectionHeader, Button } from "components/UI";
 import { company } from "data/company";
 import about from "assets/img/about.jpg";
@@ -247,7 +247,7 @@ export default function Landing() {
               description="Telusuri dokumentasi pekerjaan HVAC, MEP, dan telekomunikasi pada berbagai lingkungan industri."
             />
             <Gallery />
-            <Video />
+            <DuctingSimulator />
           </Container>
         </section>
         <section
